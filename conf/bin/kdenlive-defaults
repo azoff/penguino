@@ -1,0 +1,36 @@
+#!/bin/sh
+# Kdenlive performance defaults for this laptop (Ryzen 7 7840U, 16 threads,
+# 64 GB, Radeon 780M with VA-API). Writes into the Flatpak's kdenliverc;
+# Kdenlive rewrites that file itself, so it is set key by key, not symlinked.
+# Run with Kdenlive closed.
+set -e
+RC="$HOME/.var/app/org.kde.kdenlive/config/kdenliverc"
+mkdir -p "$(dirname "$RC")"
+w() { kwriteconfig6 --file "$RC" --group "$1" --key "$2" -- "$3"; }
+
+# proxies: on by default, 960px wide, made on the GPU (HEVC decode, scale and
+# H.264 encode all on VA-API; ~7x realtime on 1080p60 GoPro footage).
+# Kdenlive's own "x264-vaapi-scale" preset fails (stray hwupload), so this is
+# that preset fixed.
+w project enableproxy true
+w project generateproxy true
+w project proxyminsize 1000
+w project proxyscale 960
+w project proxyparams '-hwaccel vaapi -hwaccel_output_format vaapi -i -vf scale_vaapi=w=%width:h=-2:format=nv12 -fps_mode cfr -c:v h264_vaapi -g 1 -bf 0 -qp 26 -c:a aac -ab 128k'
+w project proxyextension mov
+# timeline preview renders on the GPU too (Kdenlive's x264-vaapi preset)
+w project previewparams 'c:v=h264_vaapi g=1 bf=0 vprofile=main preset=fast'
+w project previewextension mp4
+# VA-API decoding for playback and hardware encoders for rendering
+w project hwDecoding vaapi
+w project vaapiEnabled true
+w project parallelrender true
+
+# MLT processing threads (default 4): half the threads, leaving room for the
+# UI, proxy jobs and everything else; proxy jobs get 4 threads each
+w env processingthreads 8
+w env proxythreads 4
+w env encodethreads 0
+# warn about cached data (proxies, previews, thumbnails) above 50 GB, not 1 GB
+w env maxcachesize 51200
+echo "kdenlive defaults written to $RC"

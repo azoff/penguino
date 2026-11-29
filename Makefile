@@ -547,6 +547,7 @@ openshot: flathub
 # imports .otio timelines; the Pop/Ubuntu deb lags a year behind
 kdenlive: flathub
 	flatpak install --user -y flathub org.kde.kdenlive
+	$(ROOT_DIR)/conf/bin/kdenlive-defaults
 
 # complete, installable apps for ubuntu
 snaps: spotify
