@@ -376,10 +376,12 @@ uvc-metadata-fix:
 
 # PWAs are --app windows of the main Vivaldi instance (one browser, one set
 # of extensions; out-of-scope links open natively as tabs in the main window).
-# Every launcher carries --load-extension=<pwa-router>,<missive-solo>: the
-# router sends Missive links back into the Missive app window and reaps the
-# dead tab a custom-scheme launch (Vimcal "v" -> zoommtg://) leaves behind;
-# missive-solo auto-picks "In this conversation" on Forward/Reply. The
+# Every launcher carries --load-extension=<pwa-router>,<missive-solo>,
+# <vimcal-icon>: the router sends Missive links back into the Missive app
+# window and reaps the dead tab a custom-scheme launch (Vimcal "v" ->
+# zoommtg://) leaves behind; missive-solo auto-picks "In this conversation" on
+# Forward/Reply; vimcal-icon keeps Vimcal from swapping its window icon for a
+# pixelated 48px day-of-month favicon. The
 # vivaldi-stable entry shadows the packaged one for the same reason.
 vivaldi-pwa:
 	for f in $(ROOT_DIR)/conf/.local/share/applications/vivaldi-*.desktop; do ln -svf $$f $(HOME)/.local/share/applications/; done

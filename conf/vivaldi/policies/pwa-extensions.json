@@ -18,6 +18,11 @@
       "runtime_allowed_hosts": [
         "*://mail.missiveapp.com"
       ]
+    },
+    "olighbnockbfkikmgobhdfpnajlnjmeg": {
+      "runtime_allowed_hosts": [
+        "*://calendar.vimcal.com"
+      ]
     }
   }
 }

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Vimcal Icon",
+  "version": "1.0",
+  "description": "Keeps Vimcal's window icon on its 192px logo instead of the 48px day-of-month favicon it swaps in (pixelated in the Plasma switcher)",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzpPPcyIjUAQu1zkXlY8ohl77c6p7ly8w55e4drCiUo+ZeT4h/uxpSdIm5YhVWdNjrl4GlqAvBR6MgY/djOfH/+0GjpV6vie9uQQXwMQgAmsRAykBiIbkBmPmhzYlaeKaNkv+Jtl4K/zDdJjQJ7HR+m14GnnxB5eYjjUNtE+wCF+q7RZ5EYD9S4tHsrxBdyxiVmALZ2tvoCHDcn0TGAIt6rfy9X5mQf/KivQyD8u3dbBKJEtJs1bwT5p9JTwXOU8lzfJ7Qmmj3iTcnLZi3W8T9wJNGEcxMgGQqPwDSwmpd9MA1pfHkBcLY4uc2Mg5/3q/41Cu75ubwJRSENh1/ysPKQIDAQAB",
+  "content_scripts": [
+    {
+      "matches": ["https://calendar.vimcal.com/*"],
+      "js": ["icon.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}
