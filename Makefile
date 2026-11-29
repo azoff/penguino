@@ -499,7 +499,7 @@ dropbox:
 
 # complete, installable apps (flatpak)
 # user-scope installs: run make as your user, not via sudo (root has no remotes)
-flatpaks: flathub slack whatsapp localsend
+flatpaks: flathub slack whatsapp localsend openshot
 
 flathub:
 	flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -533,6 +533,10 @@ slack: flathub
 
 whatsapp: flathub
 	flatpak install --user -y flathub io.github.mimbrero.WhatsAppDesktop
+
+# video editor; Flathub tracks upstream (the Pop/Debian openshot-qt deb lags)
+openshot: flathub
+	flatpak install --user -y flathub org.openshot.OpenShot
 
 # complete, installable apps for ubuntu
 snaps: spotify
