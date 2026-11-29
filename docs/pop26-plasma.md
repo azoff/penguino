@@ -281,7 +281,7 @@ can be renamed by hand. Logs: `journalctl --user -f | grep window-memory`.
 | `hostname [HOST=azwork]` | Set the machine name and its `/etc/hosts` entry |
 | `plasma` | Install Plasma 6 |
 | `plasma-dm` | Make SDDM the login screen |
-| `plasma-shortcuts` | Meta+Alt+V opens the CopyQ tray menu (`copyq` depends on it) |
+| `plasma-shortcuts` | Meta+Alt+V opens CopyQ at the pointer, type to filter (`copyq` depends on it) |
 | `konsole` | Konsole font profile (part of `dev`) |
 | `app-profiles` | Install `app-profile` and its profiles |
 | `kwallet-migrate` | Copy the GNOME login keyring into KWallet |

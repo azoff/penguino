@@ -145,7 +145,7 @@ plasma-theme:
 		$(PLASMA_CHANGEICONS) breeze-dark; \
 	fi
 
-# Plasma global shortcut for CopyQ: Meta+Alt+V opens its tray menu (the
+# Plasma global shortcut for CopyQ: Meta+Alt+V opens CopyQ at the pointer (the
 # default in conf/.local/share/applications/copyq-menu.desktop). Not
 # Ctrl+Shift+V: that is paste in Konsole/terminals. Klipper's Meta+V is
 # cleared, since CopyQ replaces it. Inside a Plasma session the shortcut is set

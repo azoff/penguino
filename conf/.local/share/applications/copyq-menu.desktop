@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=CopyQ: clipboard menu
-Comment=Open the CopyQ clipboard menu at the pointer (bound to Meta+Alt+V by make plasma-shortcuts)
-Exec=copyq menu
+Comment=Open CopyQ at the pointer, ready to type-to-filter (bound to Meta+Alt+V by make plasma-shortcuts). Not "copyq menu": that pop-up is an XWayland override-redirect window, which never gets the keyboard while a Wayland app is focused.
+Exec=copyq showAt
 Icon=copyq
 Terminal=false
 NoDisplay=true
