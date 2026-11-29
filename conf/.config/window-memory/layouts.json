@@ -38,6 +38,15 @@
           "x": 0,
           "y": 0
         },
+        "org.openshot.OpenShot": {
+          "fullScreen": false,
+          "height": 1504,
+          "maximized": true,
+          "output": "BOE-095f@eDP-1",
+          "width": 2256,
+          "x": 0,
+          "y": 0
+        },
         "org.signal.Signal": {
           "fullScreen": false,
           "height": 1504,
@@ -97,7 +106,7 @@
       "outputs": {
         "BOE-095f@eDP-1": "NE135FBM-N41"
       },
-      "saved": "2026-11-25T23:21:54"
+      "saved": "2026-11-28T17:03:22"
     },
     "BOE-095f@eDP-1+GSM-5bf4-303NTWGFL625": {
       "apps": {
