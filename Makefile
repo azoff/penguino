@@ -499,7 +499,7 @@ dropbox:
 
 # complete, installable apps (flatpak)
 # user-scope installs: run make as your user, not via sudo (root has no remotes)
-flatpaks: flathub slack whatsapp localsend openshot
+flatpaks: flathub slack whatsapp localsend openshot kdenlive
 
 flathub:
 	flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -537,6 +537,11 @@ whatsapp: flathub
 # video editor; Flathub tracks upstream (the Pop/Debian openshot-qt deb lags)
 openshot: flathub
 	flatpak install --user -y flathub org.openshot.OpenShot
+
+# video editor (KDE); KDE ships the Flathub build with OpenTimelineIO, so it
+# imports .otio timelines; the Pop/Ubuntu deb lags a year behind
+kdenlive: flathub
+	flatpak install --user -y flathub org.kde.kdenlive
 
 # complete, installable apps for ubuntu
 snaps: spotify
