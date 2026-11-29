@@ -98,6 +98,24 @@ plasma:
 kwallet-migrate:
 	/usr/bin/python3 -I $(ROOT_DIR)/conf/bin/keyring-to-kwallet --apply
 
+# KWallet becomes the only secret store: gnome-keyring stops starting, so
+# ksecretd owns org.freedesktop.secrets (libsecret apps, the pinentry "save"
+# checkbox, gcr-ssh-agent's key passphrases all land in KWallet). Run after
+# kwallet-migrate (refuses while anything is left to copy); log out and in
+# after. gcr-ssh-agent (SSH_AUTH_SOCK) is gcr, not gnome-keyring, and stays.
+# An sddm package update can restore its PAM lines: re-run if gnome-keyring
+# shows up again (busctl --user status org.freedesktop.secrets).
+kwallet-only:
+	/usr/bin/python3 -I $(ROOT_DIR)/conf/bin/keyring-to-kwallet | tail -1 | grep -q '^0 to copy' \
+		|| { echo "!! items still to copy: run make kwallet-migrate first"; exit 1; }
+	systemctl --user mask gnome-keyring-daemon.service gnome-keyring-daemon.socket
+	mkdir -p $(HOME)/.local/share/dbus-1/services
+	ln -svf $(ROOT_DIR)/conf/.local/share/dbus-1/services/org.freedesktop.secrets.service $(HOME)/.local/share/dbus-1/services/
+	sudo cp -n /etc/pam.d/sddm /etc/pam.d/sddm.penguino-orig
+	sudo sed -i -E 's/^(-?(auth|session)[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so.*)/#\1/' /etc/pam.d/sddm
+	grep -n pam_gnome_keyring /etc/pam.d/sddm
+	@echo ">> log out and back in; then: busctl --user status org.freedesktop.secrets | grep Comm= (want ksecretd)"
+
 # Chromium/Electron apps (Vivaldi, Slack, VS Code, Claude) keep their cookie
 # key in KWallet on Plasma, in the GNOME keyring before. Copies each key over,
 # checked against the app's data first. Run with the apps closed, BEFORE their
