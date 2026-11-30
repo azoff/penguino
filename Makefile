@@ -3,7 +3,6 @@
 ROOT_DIR:=$(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
 # assumes Pop!_OS 26.04 with KDE Plasma 6 as the desktop
-# desktop goes before apts so Plasma exists when copyq binds its shortcuts
 everything: conf desktop apts flatpaks snaps dev
 
 # ---------------------------------------------------------------------------
@@ -11,7 +10,7 @@ everything: conf desktop apts flatpaks snaps dev
 # and back up here, wipe, restore home, then `make everything`.
 # ---------------------------------------------------------------------------
 POP26_DIR := $(HOME)/pop26-upgrade
-THIRD_PARTY_PKGS := vivaldi-stable 1password copyq displaylink-driver evdi claude-desktop code dropbox
+THIRD_PARTY_PKGS := vivaldi-stable 1password displaylink-driver evdi claude-desktop code dropbox
 
 # record what is installed (lands in home, so it travels with the backup):
 # a checklist of what to reinstall afterwards
@@ -163,33 +162,30 @@ plasma-theme:
 		$(PLASMA_CHANGEICONS) breeze-dark; \
 	fi
 
-# Plasma global shortcut for CopyQ: Meta+Alt+V opens CopyQ at the pointer (the
-# default in conf/.local/share/applications/copyq-menu.desktop). Not
-# Ctrl+Shift+V: that is paste in Konsole/terminals. Klipper's Meta+V is
-# cleared, since CopyQ replaces it. Inside a Plasma session the shortcut is set
-# through kglobalaccel (conf/bin/kde-shortcut): kwriteconfig6 edits get
-# overwritten by the running kglobalaccel. Outside a session (TTY),
-# kwriteconfig6 is safe and the .desktop default applies at the next login.
-# Keep CopyQ's own global shortcuts (its Commands dialog) empty so the two
-# don't fight over a key.
+# Clipboard history is Plasma's own Klipper (the clipboard icon in the system
+# tray): Meta+V opens the history at the pointer, type to filter. History is
+# kept across logins, as many entries as its settings allow (2048).
+# Inside a Plasma session shortcuts are set through kglobalaccel
+# (conf/bin/kde-shortcut): kwriteconfig6 edits get overwritten by the running
+# kglobalaccel. Outside a session (TTY), kwriteconfig6 is safe.
 # The Play/Pause media key runs conf/bin/media-playpause instead of Plasma's
 # handler, which loses track of Spotify's state and then only ever pauses.
 plasma-shortcuts:
 	@if ! command -v kwriteconfig6 >/dev/null; then echo "Plasma is not installed (make plasma) -- skipping shortcuts"; else \
 		mkdir -p $(HOME)/.local/share/applications; \
-		for f in $(ROOT_DIR)/conf/.local/share/applications/copyq-*.desktop $(ROOT_DIR)/conf/.local/share/applications/media-playpause.desktop; do ln -svf $$f $(HOME)/.local/share/applications/; done; \
+		ln -svf $(ROOT_DIR)/conf/.local/share/applications/media-playpause.desktop $(HOME)/.local/share/applications/; \
 		update-desktop-database $(HOME)/.local/share/applications 2>/dev/null || true; \
+		kwriteconfig6 --file klipperrc --group General --key MaxClipItems 2048; \
+		kwriteconfig6 --file klipperrc --group General --key KeepClipboardContents true; \
 		if busctl --user status org.kde.kglobalaccel >/dev/null 2>&1; then \
 			K="/usr/bin/python3 -I $(ROOT_DIR)/conf/bin/kde-shortcut"; \
-			$$K plasmashell show-on-mouse-pos none && \
-			$$K copyq-menu.desktop _launch Meta+Alt+V && \
+			$$K plasmashell show-on-mouse-pos Meta+V && \
 			$$K mediacontrol playpausemedia none && \
 			$$K media-playpause.desktop _launch "Media Play"; \
+			echo "klipper history size applies after: systemctl --user restart plasma-plasmashell"; \
 		else \
-			kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key show-on-mouse-pos "none,Meta+V,Show Clipboard Items at Mouse Position"; \
-			kwriteconfig6 --file kglobalshortcutsrc --group services --group copyq-menu.desktop --key _launch --delete; \
+			kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key show-on-mouse-pos "Meta+V,Meta+V,Show Clipboard Items at Mouse Position"; \
 			kwriteconfig6 --file kglobalshortcutsrc --group mediacontrol --key playpausemedia "none,Media Play,Play/Pause media playback"; \
-			echo "no Plasma session: Klipper's Meta+V cleared; CopyQ's Meta+Alt+V comes from its .desktop file at next login"; \
 		fi; \
 	fi
 
@@ -323,13 +319,7 @@ autostart:
 	ln -svf $(ROOT_DIR)/conf/.config/autostart $(HOME)/.config/autostart
 
 # debian packages
-apts: apt-setup snapd dropbox 1password zsh git openssh-server awscli copyq vivaldi displaylink zoom obs
-
-# global shortcuts live in the compositor on Wayland (apps can't grab keys),
-# so plasma-shortcuts binds them
-# Ubuntu 26.04 ships CopyQ 13; ppa:hluk/copyq has no resolute build (2026-11-25)
-copyq: plasma-shortcuts
-	sudo apt install -y copyq
+apts: apt-setup snapd dropbox 1password zsh git openssh-server awscli vivaldi displaylink zoom obs
 
 # DisplayLink driver for USB docking station video (evdi dkms module).
 # Synaptics' dkms evdi is named explicitly: otherwise apt satisfies the

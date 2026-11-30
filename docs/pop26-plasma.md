@@ -155,7 +155,7 @@ PureVPN, VisualVM).
    sudo apt update && sudo apt install -y make git
    cd ~/Code/azoff/penguino
    make desktop        # Plasma, shortcuts, Konsole, app-profile
-   make apts           # Vivaldi, 1Password, CopyQ, DisplayLink, Dropbox, zsh, ...
+   make apts           # Vivaldi, 1Password, DisplayLink, Dropbox, zsh, ...
    make flatpaks snaps
    ```
    `make plasma` (part of `desktop`) asks for the default display manager:
@@ -281,7 +281,7 @@ can be renamed by hand. Logs: `journalctl --user -f | grep window-memory`.
 | `hostname [HOST=azwork]` | Set the machine name and its `/etc/hosts` entry |
 | `plasma` | Install Plasma 6 |
 | `plasma-dm` | Make SDDM the login screen |
-| `plasma-shortcuts` | Meta+Alt+V opens CopyQ at the pointer, type to filter (`copyq` depends on it) |
+| `plasma-shortcuts` | Meta+V opens Klipper's clipboard history at the pointer (2048 entries); Play/Pause key fix |
 | `konsole` | Konsole font profile (part of `dev`) |
 | `app-profiles` | Install `app-profile` and its profiles |
 | `kwallet-migrate` | Copy the GNOME login keyring into KWallet |

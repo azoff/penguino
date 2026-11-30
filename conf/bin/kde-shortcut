@@ -4,8 +4,8 @@ now and persists. Editing kglobalshortcutsrc with kwriteconfig6 while Plasma
 runs does not stick: kglobalaccel keeps its own copy and writes it back.
 
   kde-shortcut COMPONENT ACTION KEYS
-  kde-shortcut copyq-toggle.desktop _launch Meta+V
-  kde-shortcut plasmashell show-on-mouse-pos none
+  kde-shortcut plasmashell show-on-mouse-pos Meta+V
+  kde-shortcut mediacontrol playpausemedia none
 
 COMPONENT/ACTION are as listed by
   qdbus6 org.kde.kglobalaccel /kglobalaccel allActionsForComponent COMPONENT
