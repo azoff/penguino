@@ -81,7 +81,7 @@ pop26-backup-verify:
 # KDE Plasma 6 desktop (Ubuntu 26.04 packages; Pop's repo does not override
 # them). Every target below is a no-op until `make plasma` has been run.
 # ---------------------------------------------------------------------------
-desktop: plasma plasma-theme plasma-shortcuts konsole app-profiles window-memory kdeconnect
+desktop: plasma plasma-theme plasma-shortcuts konsole app-profiles window-memory kdeconnect openbubbles
 
 # installs Plasma. sddm (Plasma's login screen) comes along and debconf asks
 # which display manager to use: choose sddm.
@@ -552,6 +552,11 @@ slack: flathub
 
 whatsapp: flathub
 	flatpak install --user -y flathub io.github.mimbrero.WhatsAppDesktop
+
+# iMessage on the desktop (OpenBubbles client; registration goes through the
+# self-hosted relay on the NUC, see ~/Code/azoff/nuc)
+openbubbles: flathub
+	flatpak install --user -y flathub app.openbubbles.OpenBubbles
 
 # video editor; Flathub tracks upstream (the Pop/Debian openshot-qt deb lags)
 openshot: flathub
