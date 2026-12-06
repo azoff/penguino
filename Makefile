@@ -81,7 +81,7 @@ pop26-backup-verify:
 # KDE Plasma 6 desktop (Ubuntu 26.04 packages; Pop's repo does not override
 # them). Every target below is a no-op until `make plasma` has been run.
 # ---------------------------------------------------------------------------
-desktop: plasma plasma-theme plasma-shortcuts konsole app-profiles window-memory
+desktop: plasma plasma-theme plasma-shortcuts konsole app-profiles window-memory kdeconnect
 
 # installs Plasma. sddm (Plasma's login screen) comes along and debconf asks
 # which display manager to use: choose sddm.
@@ -90,6 +90,12 @@ plasma:
 	sudo apt update
 	# kde-plasma-desktop is the minimal set: no screenshot tool (Spectacle owns Print)
 	sudo apt install -y kde-plasma-desktop plasma-nm plasma-pa kscreen kwalletmanager kde-config-sddm sddm-theme-breeze kde-spectacle
+
+# phone link with the Pixel: notifications, clipboard, files and SMS from the
+# desktop. Pair from the KDE Connect app on the phone. If a firewall is on,
+# open 1714-1764 tcp and udp.
+kdeconnect:
+	sudo apt install -y kdeconnect
 
 # copy the GNOME login keyring into KWallet (adds only; GNOME keyring is left
 # as is). Run inside Plasma while gnome-keyring is still running; KWallet may
