@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Missive
+Comment=Write an email in Missive
+Exec=/opt/vivaldi/vivaldi --load-extension=/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-router,/home/azoff/Code/azoff/penguino/conf/vivaldi/missive-solo,/home/azoff/Code/azoff/penguino/conf/vivaldi/vimcal-icon %u
+Icon=vivaldi-ajfammjbnehjkiikmnkfncjbljclabmd-Default
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/mailto;

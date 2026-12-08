@@ -402,9 +402,13 @@ uvc-metadata-fix:
 # Forward/Reply; vimcal-icon keeps Vimcal from swapping its window icon for a
 # pixelated 48px day-of-month favicon. The
 # vivaldi-stable entry shadows the packaged one for the same reason.
+# mailto: links go to vivaldi-missive-mailto (hidden): Vivaldi turns them into
+# Missive's own registered handler URL (mail.missiveapp.com/?scheme=...) and
+# the router moves that into the Missive window.
 vivaldi-pwa:
 	for f in $(ROOT_DIR)/conf/.local/share/applications/vivaldi-*.desktop; do ln -svf $$f $(HOME)/.local/share/applications/; done
 	update-desktop-database $(HOME)/.local/share/applications 2>/dev/null || true
+	xdg-mime default vivaldi-missive-mailto.desktop x-scheme-handler/mailto
 
 # managed policy: no extension runs on the PWA origins except 1Password
 vivaldi-policy:
