@@ -246,7 +246,7 @@ claude-desktop:
 	sudo apt install -y ~/Downloads/claude-desktop_amd64.deb
 
 # Android build tools, enough to build small APKs without Gradle or Android
-# Studio (e.g. nuc's imessage/phone-setup): a JDK, adb, and Google's
+# Studio (e.g. azoff/imessage-server's phone-setup): a JDK, adb, and Google's
 # build-tools + platform in ~/Android/Sdk via sdkmanager. Running this accepts
 # the Android SDK licenses. Bump the versions together.
 ANDROID_HOME ?= $(HOME)/Android/Sdk
