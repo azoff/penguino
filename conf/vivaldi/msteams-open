@@ -1,10 +1,15 @@
 #!/bin/sh
 # msteams: links (Teams join pages, Vimcal, Slack, the pwa-router) open in the
-# Teams PWA. Its manifest registers web+msteams (/v2/?clientType=pwa#deepLink=…),
-# and the rest of the URL is the same deep link either way.
+# Teams app window (--app, like the other PWAs). Teams takes a deep link the way
+# its manifest's web+msteams handler passes one: /v2/?clientType=pwa#deepLink=
+# with the whole web+msteams: URL, escaped. The rest of the URL is the same as
+# after msteams:. Anything else opens Teams as it is.
 u="$1"
+url=https://teams.microsoft.com/v2/
 case "$u" in
-  msteams:*) u="web+msteams:${u#msteams:}" ;;
+  msteams:*|web+msteams:*)
+    link="web+msteams:${u#*msteams:}"
+    url="${url}?clientType=pwa#deepLink=$(python3 -c 'import sys, urllib.parse as p; print(p.quote(sys.argv[1], safe=""))' "$link")" ;;
 esac
 P=$(dirname "$(readlink -f "$0")")
-exec /opt/vivaldi/vivaldi --load-extension="$P/pwa-router,$P/missive-solo,$P/vimcal-icon" "$u"
+exec /opt/vivaldi/vivaldi --load-extension="$P/pwa-router,$P/missive-solo,$P/vimcal-icon" --app="$url"

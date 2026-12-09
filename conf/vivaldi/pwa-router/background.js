@@ -14,8 +14,8 @@
 //     Fold that lone tab into the existing normal window instead.
 //  4. Teams join links (teams.microsoft.com/l/…, /meet/…) opened in a normal
 //     window go to the Teams PWA the way its join page would send them to a
-//     desktop app: as msteams:, which msteams-open turns into the PWA's own
-//     web+msteams handler. The blank tab left behind is reaped as in 2.
+//     desktop app: as msteams:, which msteams-open opens in a Teams app window
+//     (as a deep link). The blank tab left behind is reaped as in 2.
 
 // PWA windows that links into them should land in: an origin, and the path the app covers
 const PWA_ROUTES = [
