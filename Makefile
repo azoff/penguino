@@ -209,7 +209,7 @@ app-profiles:
 	ln -svfn $(ROOT_DIR)/conf/.config/app-profiles $(HOME)/.config/app-profiles
 
 # developer tools
-dev: vscode gh nvm rbenv python3 open docker bun rust kubectl pyenv starship nerd-fonts konsole claude oh-my-zsh
+dev: vscode gh nvm rbenv python3 open docker bun rust kubectl pyenv starship nerd-fonts konsole claude oh-my-zsh android
 
 starship:
 	curl -sS https://starship.rs/install.sh | sh
@@ -244,6 +244,26 @@ CLAUDE_DESKTOP_URL := https://claude.ai/api/desktop/linux/x64/deb/latest/redirec
 claude-desktop:
 	@test -f ~/Downloads/claude-desktop_amd64.deb || { echo "download $(CLAUDE_DESKTOP_URL) in a browser to ~/Downloads first"; exit 1; }
 	sudo apt install -y ~/Downloads/claude-desktop_amd64.deb
+
+# Android build tools, enough to build small APKs without Gradle or Android
+# Studio (e.g. nuc's imessage/phone-setup): a JDK, adb, and Google's
+# build-tools + platform in ~/Android/Sdk via sdkmanager. Running this accepts
+# the Android SDK licenses. Bump the versions together.
+ANDROID_HOME ?= $(HOME)/Android/Sdk
+ANDROID_CMDLINE_TOOLS := commandlinetools-linux-17093898_latest.zip
+ANDROID_CMDLINE_TOOLS_SHA1 := 004febf4fc1c08a429c3a8bb9811ce5b48c69652
+ANDROID_PACKAGES := "build-tools;37.0.0" "platforms;android-36"
+android:
+	sudo apt install -y openjdk-21-jdk-headless adb unzip
+	mkdir -p $(ANDROID_HOME)/cmdline-tools
+	curl -fsSL https://dl.google.com/android/repository/$(ANDROID_CMDLINE_TOOLS) -o /tmp/android-cmdline-tools.zip
+	echo "$(ANDROID_CMDLINE_TOOLS_SHA1)  /tmp/android-cmdline-tools.zip" | sha1sum -c -
+	rm -rf /tmp/android-cmdline-tools $(ANDROID_HOME)/cmdline-tools/latest
+	unzip -q /tmp/android-cmdline-tools.zip -d /tmp/android-cmdline-tools
+	mv /tmp/android-cmdline-tools/cmdline-tools $(ANDROID_HOME)/cmdline-tools/latest
+	rm -rf /tmp/android-cmdline-tools /tmp/android-cmdline-tools.zip
+	yes | $(ANDROID_HOME)/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null
+	$(ANDROID_HOME)/cmdline-tools/latest/bin/sdkmanager $(ANDROID_PACKAGES)
 
 pyenv:
 	curl https://pyenv.run | bash
