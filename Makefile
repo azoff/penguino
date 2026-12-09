@@ -542,10 +542,15 @@ dropbox:
 
 # complete, installable apps (flatpak)
 # user-scope installs: run make as your user, not via sudo (root has no remotes)
-flatpaks: flathub slack whatsapp localsend openshot kdenlive
+flatpaks: flathub slack whatsapp localsend openshot kdenlive bluebubbles
 
 flathub:
 	flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# iMessage on the desktop: the BlueBubbles client for the NUC's server at
+# https://bb.azof.fr (server password: BB_PASSWORD in the NUC's .env)
+bluebubbles: flathub
+	flatpak install --user -y flathub app.bluebubbles.BlueBubbles
 
 # AirDrop-style file/text sharing with the iPhone over the local network
 # (LocalSend app on iOS); port 53317 TCP+UDP if a firewall is ever enabled
