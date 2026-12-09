@@ -4,14 +4,16 @@
       "runtime_blocked_hosts": [
         "*://calendar.vimcal.com",
         "*://mail.missiveapp.com",
-        "*://*.ticktick.com"
+        "*://*.ticktick.com",
+        "*://teams.microsoft.com"
       ]
     },
     "aeblfdkhhhdcdjpifhhbdiojplfjncoa": {
       "runtime_allowed_hosts": [
         "*://calendar.vimcal.com",
         "*://mail.missiveapp.com",
-        "*://*.ticktick.com"
+        "*://*.ticktick.com",
+        "*://teams.microsoft.com"
       ]
     },
     "cbjoajbeidgmofplkblegngmmimfcenl": {

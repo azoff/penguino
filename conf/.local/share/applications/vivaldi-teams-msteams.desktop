@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Microsoft Teams
+Comment=Open a Teams link in the Teams app
+Exec=/home/azoff/Code/azoff/penguino/conf/vivaldi/msteams-open %u
+Icon=vivaldi-stable
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/msteams;

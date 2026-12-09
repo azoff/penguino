@@ -429,6 +429,7 @@ vivaldi-pwa:
 	for f in $(ROOT_DIR)/conf/.local/share/applications/vivaldi-*.desktop; do ln -svf $$f $(HOME)/.local/share/applications/; done
 	update-desktop-database $(HOME)/.local/share/applications 2>/dev/null || true
 	xdg-mime default vivaldi-missive-mailto.desktop x-scheme-handler/mailto
+	xdg-mime default vivaldi-teams-msteams.desktop x-scheme-handler/msteams
 
 # managed policy: no extension runs on the PWA origins except 1Password
 vivaldi-policy:

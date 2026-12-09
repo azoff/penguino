@@ -12,8 +12,20 @@
 //     profile, and when that is a PWA app window Chromium creates a brand new
 //     normal window for it (StartupBrowserCreatorImpl::OpenTabsInBrowser).
 //     Fold that lone tab into the existing normal window instead.
+//  4. Teams join links (teams.microsoft.com/l/…, /meet/…) opened in a normal
+//     window go to the Teams PWA the way its join page would send them to a
+//     desktop app: as msteams:, which msteams-open turns into the PWA's own
+//     web+msteams handler. The blank tab left behind is reaped as in 2.
 
-const PWA_ORIGINS = ["https://mail.missiveapp.com"];
+// PWA windows that links into them should land in: an origin, and the path the app covers
+const PWA_ROUTES = [
+  { origin: "https://mail.missiveapp.com", path: "/" },
+  { origin: "https://teams.microsoft.com", path: "/v2/" },
+];
+const routeFor = (u) => PWA_ROUTES.find((r) => u.origin === r.origin && u.pathname.startsWith(r.path));
+
+// Teams links its join page would hand to the desktop app; the rest of the URL is the deep link
+const TEAMS_JOIN = /^https:\/\/teams\.microsoft\.com(\/l\/|\/meet\/)/i;
 
 // set to e.g. "http://127.0.0.1:47123/log?" to trace events to a local server
 const DEBUG_LOG = "http://127.0.0.1:47123/log?";
@@ -55,17 +67,24 @@ async function appTabFor(origin, excludeTabId) {
 async function maybeRoute(tab) {
   if (!tab || tab.id === undefined || handled.has(tab.id)) return;
   const url = tab.pendingUrl || tab.url || "";
-  let origin;
+  let parsed;
   try {
-    origin = new URL(url).origin;
+    parsed = new URL(url);
   } catch {
     return;
   }
-  if (!PWA_ORIGINS.includes(origin)) return;
+  const joinTeams = TEAMS_JOIN.test(url);
+  const route = routeFor(parsed);
+  if (!joinTeams && !route) return;
   handled.add(tab.id); // onCreated and onUpdated race on the same tab
   try {
     if ((await windowType(tab.windowId)) !== "normal") return;
-    const app = await appTabFor(origin, tab.id);
+    if (joinTeams) {
+      dbg("teams join -> msteams:", tab.id);
+      await chrome.tabs.update(tab.id, { url: "msteams:" + url.replace(/^https:\/\/teams\.microsoft\.com/i, "") });
+      return; // the OS takes the scheme; onUpdated reaps the blank tab
+    }
+    const app = await appTabFor(route.origin + route.path.replace(/\/$/, ""), tab.id);
     if (!app) return; // app window not open: leave the link as a tab
     await chrome.tabs.update(app.id, { url, active: true });
     await chrome.windows.update(app.windowId, { focused: true });
