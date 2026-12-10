@@ -373,6 +373,63 @@ function start_webcam {
     expose_device
 }
 
+# --- local patch: Zoom only lists cameras when it starts, and holds
+# /dev/video42 open (so the module can't be reloaded) while it runs. If Zoom
+# is open when the webcam starts, close it and reopen it once the GoPro is
+# streaming. If it's closed, leave it closed.
+ZOOM_STATE=/run/gopro-webcam/zoom.env
+
+zoom_pids() {
+    local pid exe
+    for pid in $(pgrep -f '^(/usr/bin/zoom|/opt/zoom/)'); do
+        exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || continue
+        case "$exe" in /opt/zoom/*) echo "$pid" ;; esac  # /usr/bin/zoom -> /opt/zoom/ZoomLauncher
+    done
+}
+
+function close_zoom {
+    local pids pid launcher
+    pids=$(zoom_pids)
+    [[ -z $pids ]] && return 0
+    # The launcher's environment is the session's (the /opt/zoom/zoom child
+    # adds Zoom's own library paths); keep it to reopen Zoom the same way.
+    for pid in $pids; do
+        [[ $(readlink "/proc/$pid/exe") == /opt/zoom/ZoomLauncher ]] && { launcher=$pid; break; }
+    done
+    launcher=${launcher:-$(echo "$pids" | head -1)}
+    mkdir -p "${ZOOM_STATE%/*}" && chmod 700 "${ZOOM_STATE%/*}"
+    { stat -c %U "/proc/$launcher"; cat "/proc/$launcher/environ"; } > "$ZOOM_STATE"
+    yellow "Zoom is open: closing it, to reopen once the GoPro is streaming."
+    kill -TERM $pids 2>/dev/null
+    for _ in $(seq 20); do [[ -z $(zoom_pids) ]] && return 0; sleep 0.5; done
+    pids=$(zoom_pids); [[ -n $pids ]] && kill -KILL $pids 2>/dev/null
+    sleep 1
+}
+
+# Run in the background once ffmpeg starts: waits for frames (v4l2loopback
+# only offers a capture device once a producer writes), then starts Zoom as its
+# user, in that user's systemd manager so it outlives this service.
+function reopen_zoom_when_streaming {
+    [[ -f $ZOOM_STATE ]] || return 0
+    # A leftover from a run long ago isn't this session's Zoom.
+    if [[ -n $(find "$ZOOM_STATE" -mmin +15) ]]; then rm -f "$ZOOM_STATE"; return 0; fi
+    for _ in $(seq 60); do
+        [[ -n $(cat /sys/class/video4linux/video42/format 2>/dev/null) ]] && break
+        sleep 0.5
+    done
+    [[ -z $(cat /sys/class/video4linux/video42/format 2>/dev/null) ]] && return 0  # retried on the next start
+    local user env=()
+    { read -r user; mapfile -d '' env; } < "$ZOOM_STATE"
+    if systemd-run --user --machine="$user@.host" --collect --quiet \
+        /usr/bin/env -i "${env[@]}" /usr/bin/zoom; then
+        green "Reopened Zoom for $user."
+        rm -f "$ZOOM_STATE"
+    else
+        red "Could not reopen Zoom for $user."
+    fi
+}
+# --- end local patch
+
 function expose_device {
 
     if [[ ${GOPRO_AUTOSTART} -eq 1 ]]; then
@@ -381,6 +438,7 @@ function expose_device {
         if [ -n "${GOPRO_CROP}" ]; then
             CROP=",crop=${GOPRO_CROP}"
         fi
+        reopen_zoom_when_streaming &
         ffmpeg -nostdin -threads 1 -i 'udp://@0.0.0.0:8554?overrun_nonfatal=1&fifo_size=50000000' -f:v mpegts -fflags nobuffer -vf format="yuv420p${CROP}" -f v4l2 /dev/video42
     elif [[ ${GOPRO_PREVIEW} -eq 1 ]]; then
         echo "Starting preview.."
@@ -422,6 +480,9 @@ main() {
     webcam)
         # check if sudo/root
         permission_check
+
+        # local patch: Zoom would hold the device and miss the new camera
+        [[ ${GOPRO_AUTOSTART} -eq 1 ]] && close_zoom
 
         # If module is loaded already, unload it, to maintain idempotency.
         test_module_loaded
