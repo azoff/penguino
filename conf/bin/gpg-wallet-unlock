@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Preload GPG key passphrases from the desktop wallet into gpg-agent.
+
+    gpg-wallet-unlock           preset every secret key whose passphrase is in the wallet
+    gpg-wallet-unlock store     save a key's passphrase in the wallet (prompts), then preset it
+
+Runs at login (conf/.config/autostart/gpg-wallet-unlock.desktop), so signed
+commits never wait on pinentry: pinentry-gnome3 doesn't read the wallet
+itself. Entries use pinentry's own schema (org.gnupg.Passphrase, keygrip
+"n/<KEYGRIP>"), so they show in KWallet as "GnuPG: n/<KEYGRIP>". Needs
+allow-preset-passphrase in gpg-agent.conf (the Makefile's gpg target).
+Preset passphrases last until gpg-agent restarts; run this again after one.
+"""
+
+import getpass
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Secret", "1")
+from gi.repository import Secret  # noqa: E402
+
+SCHEMA = Secret.Schema.new(
+    "org.gnupg.Passphrase",
+    Secret.SchemaFlags.NONE,
+    {"stored-by": Secret.SchemaAttributeType.STRING, "keygrip": Secret.SchemaAttributeType.STRING},
+)
+PRESET = "/usr/lib/gnupg/gpg-preset-passphrase"
+
+
+def keygrips() -> list[tuple[str, str]]:
+    """(keygrip, user id) for every secret key and subkey."""
+    out = subprocess.run(["gpg", "--batch", "--with-colons", "--with-keygrip", "-K"],
+                         capture_output=True, text=True, check=True).stdout
+    grips, uid = [], ""
+    for line in out.splitlines():
+        f = line.split(":")
+        if f[0] == "sec":
+            uid = ""
+        elif f[0] == "uid" and not uid:
+            uid = f[9]
+        elif f[0] == "grp":
+            grips.append((f[9], uid))
+    return grips
+
+
+def preset(grip: str, passphrase: str) -> None:
+    subprocess.run([PRESET, "--preset", grip], input=passphrase + "\n", text=True, check=True)
+
+
+def lookup(grip: str) -> str | None:
+    return Secret.password_lookup_sync(SCHEMA, {"keygrip": "n/" + grip}, None)
+
+
+def main() -> int:
+    if sys.argv[1:] == ["store"]:
+        grips = keygrips()
+        for i, (grip, uid) in enumerate(grips):
+            print(f"{i}: {grip} {uid}")
+        grip = grips[int(input("key number: "))][0]
+        passphrase = getpass.getpass("passphrase: ")
+        Secret.password_store_sync(SCHEMA, {"stored-by": "GnuPG Pinentry", "keygrip": "n/" + grip},
+                                   Secret.COLLECTION_DEFAULT, "GnuPG: n/" + grip, passphrase, None)
+        preset(grip, passphrase)
+        print("stored and preset")
+        return 0
+    if sys.argv[1:]:
+        print(__doc__, file=sys.stderr)
+        return 2
+    n = 0
+    for grip, _ in keygrips():
+        passphrase = lookup(grip)
+        if passphrase is not None:
+            preset(grip, passphrase)
+            n += 1
+    print(f"preset {n} key passphrase(s) from the wallet")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

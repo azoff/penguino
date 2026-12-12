@@ -332,13 +332,18 @@ ssh:
 
 # gpg-agent forgets the passphrase after 10 idle minutes by default, so every
 # signed commit re-prompted; keep it 8h idle / 24h max (conf/.gnupg is
-# git-ignored, so the agent config is written here)
+# git-ignored, so the agent config is written here). allow-preset-passphrase
+# lets gpg-wallet-unlock (autostart) preload passphrases kept in KWallet:
+# `gpg-wallet-unlock store` saves one.
 gpg:
 	rm -rvf $(HOME)/.gnupg
 	ln -svf $(ROOT_DIR)/conf/.gnupg $(HOME)/.gnupg
 	chmod 700 $(HOME)/.gnupg
-	printf 'default-cache-ttl 28800\nmax-cache-ttl 86400\n' > $(HOME)/.gnupg/gpg-agent.conf
+	printf 'default-cache-ttl 28800\nmax-cache-ttl 86400\nallow-preset-passphrase\n' > $(HOME)/.gnupg/gpg-agent.conf
+	mkdir -p $(HOME)/.local/bin
+	ln -svf $(ROOT_DIR)/conf/bin/gpg-wallet-unlock $(HOME)/.local/bin/gpg-wallet-unlock
 	gpgconf --reload gpg-agent
+	-$(HOME)/.local/bin/gpg-wallet-unlock
 
 autostart:
 	rm -rvf $(HOME)/.config/autostart

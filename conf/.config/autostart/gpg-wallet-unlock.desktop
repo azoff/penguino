@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=GPG passphrases from the wallet
+Comment=Preload GPG key passphrases from KWallet into gpg-agent (penguino conf/bin/gpg-wallet-unlock)
+Exec=sh -c '$HOME/.local/bin/gpg-wallet-unlock'
+X-KDE-autostart-phase=2
+NoDisplay=true
