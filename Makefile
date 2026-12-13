@@ -436,10 +436,9 @@ vivaldi-pwa:
 	xdg-mime default vivaldi-missive-mailto.desktop x-scheme-handler/mailto
 	xdg-mime default vivaldi-teams-msteams.desktop x-scheme-handler/msteams
 
-# managed policy: no extension runs on the PWA origins except 1Password;
-# Google Calendar may not notify (Vimcal already sends the reminders)
+# managed policy: no extension runs on the PWA origins except 1Password
 vivaldi-policy:
-	sudo install -Dm644 -t /etc/vivaldi/policies/managed $(ROOT_DIR)/conf/vivaldi/policies/*.json
+	sudo install -Dm644 $(ROOT_DIR)/conf/vivaldi/policies/pwa-extensions.json /etc/vivaldi/policies/managed/pwa-extensions.json
 
 # Vivaldi's pre-permission media prober segfaults the browser (fd race);
 # pre-granting camera/mic to the PWA origins skips that code path.
