@@ -110,6 +110,15 @@
     },
     "BOE-095f@eDP-1+GSM-5bf4-303NTWGFL625": {
       "apps": {
+        "app.bluebubbles.BlueBubbles": {
+          "fullScreen": false,
+          "height": 1504,
+          "maximized": true,
+          "output": "BOE-095f@eDP-1",
+          "width": 2256,
+          "x": 0,
+          "y": 0
+        },
         "com.anthropic.Claude": {
           "fullScreen": false,
           "height": 1504,
@@ -194,7 +203,7 @@
         "vivaldi-mail.missiveapp.com__-Default": {
           "fullScreen": false,
           "height": 1504,
-          "maximized": true,
+          "maximized": false,
           "output": "BOE-095f@eDP-1",
           "width": 2256,
           "x": 0,
@@ -233,7 +242,7 @@
         "BOE-095f@eDP-1": "NE135FBM-N41",
         "GSM-5bf4-303NTWGFL625": "LG SDQHD"
       },
-      "saved": "2026-12-07T08:58:37"
+      "saved": "2026-12-11T11:21:08"
     },
     "BOE-095f@eDP-1+HPN-3499-6CM025042T": {
       "apps": {
@@ -246,6 +255,15 @@
           "x": 542,
           "y": 373
         },
+        "app.bluebubbles.BlueBubbles": {
+          "fullScreen": false,
+          "height": 1920,
+          "maximized": true,
+          "output": "HPN-3499-6CM025042T",
+          "width": 1080,
+          "x": 0,
+          "y": 0
+        },
         "com.anthropic.Claude": {
           "fullScreen": false,
           "height": 1504,
@@ -254,6 +272,15 @@
           "width": 2256,
           "x": 0,
           "y": 0
+        },
+        "com.onepassword.OnePassword": {
+          "fullScreen": false,
+          "height": 828,
+          "maximized": false,
+          "output": "BOE-095f@eDP-1",
+          "width": 1024,
+          "x": 616,
+          "y": 338
         },
         "com.slack.Slack": {
           "fullScreen": false,
@@ -360,7 +387,7 @@
         "BOE-095f@eDP-1": "NE135FBM-N41",
         "HPN-3499-6CM025042T": "HP VH240a"
       },
-      "saved": "2026-12-08T09:15:07"
+      "saved": "2026-12-09T10:30:33"
     }
   }
 }
