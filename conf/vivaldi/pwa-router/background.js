@@ -12,20 +12,20 @@
 //     profile, and when that is a PWA app window Chromium creates a brand new
 //     normal window for it (StartupBrowserCreatorImpl::OpenTabsInBrowser).
 //     Fold that lone tab into the existing normal window instead.
-//  4. Teams join links (teams.microsoft.com/l/…, /meet/…) opened in a normal
-//     window go to the Teams PWA the way its join page would send them to a
-//     desktop app: as msteams:, which msteams-open opens in a Teams app window
-//     (as a deep link). The blank tab left behind is reaped as in 2.
+//  4. Teams join links (/l/…, /meet/…) opened in a normal window go to the
+//     Teams app window if one is open, and otherwise the way its join page
+//     would send them to a desktop app: as msteams:, which msteams-open opens
+//     in a new Teams app window (as a deep link). The blank tab left behind is
+//     reaped as in 2. A personal account's Teams lives on teams.live.com: the
+//     app window starts on teams.microsoft.com and is redirected there.
 
 // PWA windows that links into them should land in: an origin, and the path the app covers
-const PWA_ROUTES = [
-  { origin: "https://mail.missiveapp.com", path: "/" },
-  { origin: "https://teams.microsoft.com", path: "/v2/" },
-];
-const routeFor = (u) => PWA_ROUTES.find((r) => u.origin === r.origin && u.pathname.startsWith(r.path));
+const TEAMS = { origins: ["https://teams.microsoft.com", "https://teams.live.com"], path: "/v2/" };
+const PWA_ROUTES = [{ origins: ["https://mail.missiveapp.com"], path: "/" }, TEAMS];
+const routeFor = (u) => PWA_ROUTES.find((r) => r.origins.includes(u.origin) && u.pathname.startsWith(r.path));
 
 // Teams links its join page would hand to the desktop app; the rest of the URL is the deep link
-const TEAMS_JOIN = /^https:\/\/teams\.microsoft\.com(\/l\/|\/meet\/)/i;
+const TEAMS_JOIN = /^https:\/\/teams\.(microsoft|live)\.com(\/l\/|\/meet\/)/i;
 
 // set to e.g. "http://127.0.0.1:47123/log?" to trace events to a local server
 const DEBUG_LOG = "http://127.0.0.1:47123/log?";
@@ -55,8 +55,8 @@ async function windowType(windowId) {
   }
 }
 
-async function appTabFor(origin, excludeTabId) {
-  const tabs = await chrome.tabs.query({ url: origin + "/*" });
+async function appTabFor(route, excludeTabId) {
+  const tabs = await chrome.tabs.query({ url: route.origins.map((o) => o + route.path + "*") });
   for (const t of tabs) {
     if (t.id === undefined || t.id === excludeTabId) continue;
     if ((await windowType(t.windowId)) === "app") return t;
@@ -74,17 +74,17 @@ async function maybeRoute(tab) {
     return;
   }
   const joinTeams = TEAMS_JOIN.test(url);
-  const route = routeFor(parsed);
+  const route = joinTeams ? TEAMS : routeFor(parsed);
   if (!joinTeams && !route) return;
   handled.add(tab.id); // onCreated and onUpdated race on the same tab
   try {
     if ((await windowType(tab.windowId)) !== "normal") return;
-    if (joinTeams) {
+    const app = await appTabFor(route, tab.id);
+    if (!app && joinTeams) {
       dbg("teams join -> msteams:", tab.id);
-      await chrome.tabs.update(tab.id, { url: "msteams:" + url.replace(/^https:\/\/teams\.microsoft\.com/i, "") });
+      await chrome.tabs.update(tab.id, { url: "msteams:" + url.replace(/^https:\/\/teams\.(microsoft|live)\.com/i, "") });
       return; // the OS takes the scheme; onUpdated reaps the blank tab
     }
-    const app = await appTabFor(route.origin + route.path.replace(/\/$/, ""), tab.id);
     if (!app) return; // app window not open: leave the link as a tab
     await chrome.tabs.update(app.id, { url, active: true });
     await chrome.windows.update(app.windowId, { focused: true });
