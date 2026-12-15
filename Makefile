@@ -81,7 +81,7 @@ pop26-backup-verify:
 # KDE Plasma 6 desktop (Ubuntu 26.04 packages; Pop's repo does not override
 # them). Every target below is a no-op until `make plasma` has been run.
 # ---------------------------------------------------------------------------
-desktop: plasma plasma-theme plasma-shortcuts konsole app-profiles window-memory kdeconnect
+desktop: plasma plasma-theme plasma-shortcuts konsole app-profiles window-memory task-switcher kdeconnect
 
 # installs Plasma. sddm (Plasma's login screen) comes along and debconf asks
 # which display manager to use: choose sddm.
@@ -151,6 +151,16 @@ window-memory:
 		qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure; \
 		echo "window-memory loaded"; \
 	else echo "no Plasma session: window-memory loads at next login"; fi
+
+# Alt+Tab: Plasma's Thumbnail Grid plus Q/W/Delete to close the selected
+# window, and an outline around it in place of fading every other window out.
+# KWin caches a switcher by name until the next login: rename the folder and Id to test an edit now.
+task-switcher:
+	mkdir -p $(HOME)/.local/share/kwin-wayland/tabbox
+	ln -svfn $(ROOT_DIR)/conf/kwin/tabbox/penguino_switcher $(HOME)/.local/share/kwin-wayland/tabbox/penguino_switcher
+	kwriteconfig6 --file kwinrc --group TabBox --key LayoutName penguino_switcher
+	kwriteconfig6 --file kwinrc --group TabBox --key HighlightWindows false
+	-qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
 
 # make SDDM the display manager if the install prompt was missed; reboot to apply
 plasma-dm:

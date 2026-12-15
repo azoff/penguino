@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Chris Holland, Nate Graham (Thumbnail Grid); penguino"
+            }
+        ],
+        "Description": "Plasma's Thumbnail Grid, plus Q/W/Delete to close the selected window and an outline where it sits",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "Id": "penguino_switcher",
+        "License": "GPL",
+        "Name": "Thumbnail Grid (penguino)"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}
