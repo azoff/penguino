@@ -256,8 +256,8 @@ KWin.TabBoxSwitcher {
                     outline = outlineComponent.createObject(null);
                 }
 
-                // The outline is its own window with no parent: KWin sends the switcher's keys to the first
-                // window it finds among the switcher's children, and the outline must not be that window.
+                // The outline: a top-level window of its own, kept out of the switcher's children
+                // (KWin delivers the switcher's keys to the first window among them)
                 Component {
                     id: outlineComponent
                     Window {
