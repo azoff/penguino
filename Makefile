@@ -443,6 +443,7 @@ uvc-metadata-fix:
 vivaldi-pwa:
 	for f in $(ROOT_DIR)/conf/.local/share/applications/vivaldi-*.desktop; do ln -svf $$f $(HOME)/.local/share/applications/; done
 	update-desktop-database $(HOME)/.local/share/applications 2>/dev/null || true
+	kbuildsycoca6 2>/dev/null || true  # KDE launches from its cache, which misses edits behind symlinks
 	xdg-mime default vivaldi-missive-mailto.desktop x-scheme-handler/mailto
 	xdg-mime default vivaldi-teams-msteams.desktop x-scheme-handler/msteams
 
