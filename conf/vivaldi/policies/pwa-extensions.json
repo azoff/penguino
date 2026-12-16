@@ -23,7 +23,10 @@
     },
     "olighbnockbfkikmgobhdfpnajlnjmeg": {
       "runtime_allowed_hosts": [
-        "*://calendar.vimcal.com"
+        "*://calendar.vimcal.com",
+        "*://mail.missiveapp.com",
+        "*://*.ticktick.com",
+        "*://teams.microsoft.com"
       ]
     }
   }

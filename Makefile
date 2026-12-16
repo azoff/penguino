@@ -431,11 +431,11 @@ uvc-metadata-fix:
 # PWAs are --app windows of the main Vivaldi instance (one browser, one set
 # of extensions; out-of-scope links open natively as tabs in the main window).
 # Every launcher carries --load-extension=<pwa-router>,<missive-solo>,
-# <vimcal-icon>: the router sends Missive links back into the Missive app
+# <pwa-icon>: the router sends Missive links back into the Missive app
 # window and reaps the dead tab a custom-scheme launch (Vimcal "v" ->
 # zoommtg://) leaves behind; missive-solo auto-picks "In this conversation" on
-# Forward/Reply; vimcal-icon keeps Vimcal from swapping its window icon for a
-# pixelated 48px day-of-month favicon. The
+# Forward/Reply; pwa-icon pins every PWA's window icon to its launcher icon,
+# whatever the page does to its favicon (make vivaldi-icons after changing a launcher). The
 # vivaldi-stable entry shadows the packaged one for the same reason.
 # mailto: links go to vivaldi-missive-mailto (hidden): Vivaldi turns them into
 # Missive's own registered handler URL (mail.missiveapp.com/?scheme=...) and
@@ -447,6 +447,9 @@ vivaldi-pwa:
 	xdg-mime default vivaldi-teams-msteams.desktop x-scheme-handler/msteams
 
 # managed policy: no extension runs on the PWA origins except 1Password
+vivaldi-icons:
+	python3 $(ROOT_DIR)/conf/vivaldi/pwa-icon/build.py
+
 vivaldi-policy:
 	sudo install -Dm644 $(ROOT_DIR)/conf/vivaldi/policies/pwa-extensions.json /etc/vivaldi/policies/managed/pwa-extensions.json
 

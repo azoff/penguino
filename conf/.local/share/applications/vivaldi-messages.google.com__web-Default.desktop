@@ -4,6 +4,6 @@ Terminal=false
 Type=Application
 Name=Google Messages
 Comment=SMS and RCS from the Pixel
-Exec=/opt/vivaldi/vivaldi --load-extension=/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-router,/home/azoff/Code/azoff/penguino/conf/vivaldi/missive-solo,/home/azoff/Code/azoff/penguino/conf/vivaldi/vimcal-icon --app=https://messages.google.com/web
+Exec=/opt/vivaldi/vivaldi --load-extension=/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-router,/home/azoff/Code/azoff/penguino/conf/vivaldi/missive-solo,/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-icon --app=https://messages.google.com/web
 Icon=/home/azoff/Code/azoff/penguino/conf/vivaldi/icons/google-messages.png
 StartupWMClass=vivaldi-messages.google.com__web-Default

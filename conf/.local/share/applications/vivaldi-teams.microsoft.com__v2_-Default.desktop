@@ -4,6 +4,6 @@ Terminal=false
 Type=Application
 Name=Microsoft Teams
 Comment=Chat and meetings
-Exec=/opt/vivaldi/vivaldi --load-extension=/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-router,/home/azoff/Code/azoff/penguino/conf/vivaldi/missive-solo,/home/azoff/Code/azoff/penguino/conf/vivaldi/vimcal-icon --app=https://teams.microsoft.com/v2/
+Exec=/opt/vivaldi/vivaldi --load-extension=/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-router,/home/azoff/Code/azoff/penguino/conf/vivaldi/missive-solo,/home/azoff/Code/azoff/penguino/conf/vivaldi/pwa-icon --app=https://teams.microsoft.com/v2/
 Icon=/home/azoff/Code/azoff/penguino/conf/vivaldi/icons/microsoft-teams.png
 StartupWMClass=vivaldi-teams.microsoft.com__v2_-Default

@@ -12,4 +12,4 @@ case "$u" in
     url="${url}?clientType=pwa#deepLink=$(python3 -c 'import sys, urllib.parse as p; print(p.quote(sys.argv[1], safe=""))' "$link")" ;;
 esac
 P=$(dirname "$(readlink -f "$0")")
-exec /opt/vivaldi/vivaldi --load-extension="$P/pwa-router,$P/missive-solo,$P/vimcal-icon" --app="$url"
+exec /opt/vivaldi/vivaldi --load-extension="$P/pwa-router,$P/missive-solo,$P/pwa-icon" --app="$url"
