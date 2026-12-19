@@ -315,7 +315,7 @@ fprintd:
 	sudo ln -svf $(ROOT_DIR)/conf/fingerprint/60-goodix-no-autosuspend.rules /etc/udev/rules.d/60-goodix-no-autosuspend.rules
 	sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=27c6
 
-# fingerprint at lock screen + sudo only, never at initial login (keyring)
+# fingerprint at lock screen, sudo and polkit (1Password), never at initial login (keyring)
 fingerprint-pam: fprintd
 	sudo sh $(ROOT_DIR)/conf/fingerprint/install-fingerprint-pam.sh
 
