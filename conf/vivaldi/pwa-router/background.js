@@ -18,6 +18,11 @@
 //     in a new Teams app window (as a deep link). The blank tab left behind is
 //     reaped as in 2. A personal account's Teams lives on teams.live.com: the
 //     app window starts on teams.microsoft.com and is redirected there.
+//  5. Vivaldi sometimes files a tab it opens for a link (from outside, from an
+//     app window, or folded in by 3) under no workspace, and switches the
+//     window to the unnamed workspace to show it. Put such a tab in the
+//     workspace you were in: that of the window's previously active tab. If
+//     you were in the unnamed workspace, it stays there.
 
 // PWA windows that links into them should land in: an origin, and the path the app covers
 const TEAMS = { origins: ["https://teams.microsoft.com", "https://teams.live.com"], path: "/v2/" };
@@ -46,6 +51,7 @@ self.addEventListener("error", (e) => dbg("worker error", String(e.message || e)
 self.addEventListener("unhandledrejection", (e) => dbg("worker rejection", String(e.reason)));
 
 const handled = new Set();
+const WORKSPACE_SETTLE_MS = 500;
 
 async function windowType(windowId) {
   try {
@@ -183,10 +189,48 @@ async function foldLoneWindow(windowId) {
     await chrome.tabs.move(tab.id, { windowId: target.id, index: -1 });
     await chrome.tabs.update(tab.id, { active: true });
     await chrome.windows.update(target.id, { focused: true });
+    setTimeout(() => adoptWorkspace(tab.id), WORKSPACE_SETTLE_MS);
     try {
       await chrome.windows.remove(windowId); // normally already gone with its last tab
     } catch {}
   } catch {}
+}
+
+// --- 5: workspaces --------------------------------------------------------------
+
+// Vivaldi keeps a tab's workspace in its vivExtData (a JSON string), as workspaceId.
+const extData = (t) => {
+  try { return JSON.parse(t?.vivExtData || "{}"); } catch { return {}; }
+};
+
+// The last few active tabs of each window, newest first (storage.session: the worker sleeps).
+chrome.tabs.onActivated.addListener(async ({ tabId, windowId }) => {
+  const { active = {} } = await chrome.storage.session.get("active");
+  active[windowId] = [tabId, ...(active[windowId] || []).filter((id) => id !== tabId)].slice(0, 5);
+  await chrome.storage.session.set({ active });
+});
+
+async function adoptWorkspace(tabId) {
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.vivExtData === undefined) return dbg("workspace: vivExtData not exposed");
+    if (extData(tab).workspaceId !== undefined) return; // Vivaldi placed it
+    if ((await windowType(tab.windowId)) !== "normal") return;
+    const { active = {} } = await chrome.storage.session.get("active");
+    for (const id of active[tab.windowId] || []) {
+      if (id === tabId) continue;
+      const prev = await chrome.tabs.get(id).catch(() => null);
+      if (!prev || prev.windowId !== tab.windowId) continue;
+      const workspaceId = extData(prev).workspaceId;
+      if (workspaceId === undefined) return; // you were in the unnamed workspace
+      const now = await chrome.tabs.get(tabId); // fresh, so nothing Vivaldi just wrote is lost
+      await chrome.tabs.update(tabId, { vivExtData: JSON.stringify({ ...extData(now), workspaceId }) });
+      await chrome.tabs.update(tabId, { active: true });
+      return dbg("workspace: tab", tabId, "->", workspaceId);
+    }
+  } catch (e) {
+    dbg("workspace error", String(e));
+  }
 }
 
 chrome.windows.onCreated.addListener((win) => {
@@ -200,6 +244,7 @@ chrome.tabs.onCreated.addListener((tab) => {
   createdAt.set(tab.id, Date.now());
   if (tab.openerTabId === undefined) noOpenerTabs.add(tab.id);
   maybeRoute(tab);
+  setTimeout(() => adoptWorkspace(tab.id), WORKSPACE_SETTLE_MS); // after Vivaldi files it
 });
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
   const navUrl = info.url || tab.pendingUrl || "";
