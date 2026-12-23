@@ -545,9 +545,15 @@ zsh:
 	echo "deb [arch=amd64 signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main" | sudo tee /etc/apt/sources.list.d/1password.list
 	sudo apt update
 	sudo apt install -y 1password
-	# trust Vivaldi for browser-extension integration (package upgrades reset this
-	# file to the stock all-comments template, which makes the extension spin forever)
+	$(MAKE) 1password-vivaldi
+
+# trust Vivaldi for browser-extension integration. Package installs and upgrades reset
+# the allowlist to the stock all-comments template; then the browser helper rejects
+# Vivaldi (UnknownBrowser in ~/.config/1Password/logs/BrowserSupport) and the inline
+# "Unlock 1Password" does nothing. An apt hook puts it back after every dpkg run.
+1password-vivaldi:
 	grep -qx vivaldi-bin /etc/1password/custom_allowed_browsers 2>/dev/null || echo vivaldi-bin | sudo tee -a /etc/1password/custom_allowed_browsers > /dev/null
+	echo 'DPkg::Post-Invoke { "if [ -f /etc/1password/custom_allowed_browsers ] && ! grep -qx vivaldi-bin /etc/1password/custom_allowed_browsers; then echo vivaldi-bin >> /etc/1password/custom_allowed_browsers; fi"; };' | sudo tee /etc/apt/apt.conf.d/99-1password-vivaldi > /dev/null
 
 # gets apt ready to go
 apt-setup:
