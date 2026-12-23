@@ -1,10 +1,10 @@
 [Unit]
-Description=Close KDE Connect call popups a minute after the call
+Description=Close KDE Connect missed-call popups after 20 seconds
 After=graphical-session.target
 
 [Service]
 ExecStart=%h/.local/bin/call-popup-expire
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]

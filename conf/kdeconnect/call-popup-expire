@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""KDE Connect posts phone calls (ringing, then missed) as persistent notifications, which Plasma
-keeps on screen until dismissed. Watch the session bus and close each one a minute after its
-last update. Reads notification metadata only."""
+"""KDE Connect posts phone calls as persistent notifications, which Plasma keeps on screen until
+dismissed. An incoming call stays up (the same popup turns into the missed call, or closes when
+answered); a missed call is closed 20 seconds after it arrives. Event-driven (dbus-monitor), no
+polling; reads notification metadata only."""
 import os, re, subprocess, threading
 
-SECONDS = int(os.environ.get("CALL_POPUP_SECONDS", "60"))
+SECONDS = int(os.environ.get("CALL_POPUP_SECONDS", "20"))
 APP = "KDE Connect"
 IFACE = "org.freedesktop.Notifications"
 pending = set()  # (sender, serial) of a persistent call notification, until its id comes back
@@ -39,33 +40,60 @@ def handle(block):
     head, text = block[0], "\n".join(block)
     if "member=Notify" in head:
         strings = re.findall(r'^\s*string "(.*)"$', text, re.M)
-        ints = re.findall(r'^\s*int32 (-?\d+)$', text, re.M)
-        urgency = re.search(r'string "urgency"\s*\n\s*variant\s+byte (\d)', text)
-        if strings and strings[0] == APP and ((ints and ints[-1] == "0") or (urgency and urgency.group(1) == "2")):
-            pending.add((re.search(r"sender=(\S+)", head).group(1), re.search(r"serial=(\d+)", head).group(1)))
+        event = re.search(r'string "x-kde-eventId"\s*\n\s*variant\s+string "([^"]*)"', text)
+        replaces = re.search(r"^\s*uint32 (\d+)$", text, re.M)
+        if strings and strings[0] == APP and event:
+            if event.group(1) == "missedCall":
+                pending.add((re.search(r"sender=(\S+)", head).group(1), re.search(r"serial=(\d+)", head).group(1)))
+            elif replaces and replaces.group(1) != "0":
+                disarm(int(replaces.group(1)))  # ringing again: stays up
     elif head.startswith("method return"):
         key = (re.search(r"destination=(\S+)", head).group(1), re.search(r"reply_serial=(\d+)", head).group(1))
         nid = re.search(r"^\s*uint32 (\d+)$", text, re.M)
         if key in pending and nid:
             pending.discard(key)
             arm(int(nid.group(1)))
+    elif "member=NameOwnerChanged" in head:
+        raise SystemExit("the notification server changed")
     elif "member=NotificationClosed" in head:
         nid = re.search(r"^\s*uint32 (\d+)$", text, re.M)
         if nid:
             disarm(int(nid.group(1)))
 
 
+# Replies come from the server's unique name; if it changes (plasmashell restarted), exit and let
+# systemd start us again with the new one.
+owner = subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus", "--object-path", "/org/freedesktop/DBus",
+                        "--method", "org.freedesktop.DBus.GetNameOwner", IFACE], capture_output=True, text=True, check=True)
+owner = re.search(r"'([^']+)'", owner.stdout).group(1)
 mon = subprocess.Popen(["stdbuf", "-oL", "dbus-monitor", "--session",
                         f"type='method_call',interface='{IFACE}',member='Notify'",
-                        "type='method_return'",
-                        f"type='signal',interface='{IFACE}',member='NotificationClosed'"],
+                        f"type='method_return',sender='{owner}'",
+                        f"type='signal',interface='{IFACE}',member='NotificationClosed'",
+                        f"type='signal',member='NameOwnerChanged',arg0='{IFACE}'"],
                        stdout=subprocess.PIPE, text=True)
+def complete(block):
+    """Whether a message has all its arguments: dbus-monitor marks no end, so judge by the last one."""
+    head, last = block[0], block[-1]
+    if "member=NameOwnerChanged" in head:
+        return True
+    if head.startswith("method return"):
+        return last.startswith("   uint32 ")  # Notify's reply: the id
+    if "member=Notify" in head:
+        return last.startswith("   int32 ")  # the timeout comes last
+    if "member=NotificationClosed" in head:
+        return sum(l.startswith("   uint32 ") for l in block) == 2
+    return False
+
+
 block = []
 for line in mon.stdout:
+    line = line.rstrip("\n")
     if re.match(r"^(method call|method return|signal|error) ", line):
-        if block:
-            handle(block)
-        block = [line.rstrip("\n")]
+        block = [line]
     elif block:
-        block.append(line.rstrip("\n"))
+        block.append(line)
+    if block and complete(block):
+        handle(block)
+        block = []
 raise SystemExit("dbus-monitor exited")
