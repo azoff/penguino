@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "PWA Icon",
-  "version": "2.0",
-  "description": "Keeps each PWA window's icon on its launcher icon, whatever the page does to its favicon (unread badges, day-of-month swaps)",
+  "version": "2.1",
+  "description": "Keeps each PWA window's icon on its launcher icon, and lets its notifications time out instead of staying until dismissed",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzpPPcyIjUAQu1zkXlY8ohl77c6p7ly8w55e4drCiUo+ZeT4h/uxpSdIm5YhVWdNjrl4GlqAvBR6MgY/djOfH/+0GjpV6vie9uQQXwMQgAmsRAykBiIbkBmPmhzYlaeKaNkv+Jtl4K/zDdJjQJ7HR+m14GnnxB5eYjjUNtE+wCF+q7RZ5EYD9S4tHsrxBdyxiVmALZ2tvoCHDcn0TGAIt6rfy9X5mQf/KivQyD8u3dbBKJEtJs1bwT5p9JTwXOU8lzfJ7Qmmj3iTcnLZi3W8T9wJNGEcxMgGQqPwDSwmpd9MA1pfHkBcLY4uc2Mg5/3q/41Cu75ubwJRSENh1/ysPKQIDAQAB",
   "content_scripts": [
     {
@@ -10,6 +10,7 @@
         "https://calendar.vimcal.com/*"
       ],
       "js": [
+        "notify.js",
         "sites/calendar.vimcal.com.js"
       ],
       "run_at": "document_start",
@@ -20,6 +21,7 @@
         "https://mail.missiveapp.com/*"
       ],
       "js": [
+        "notify.js",
         "sites/mail.missiveapp.com.js"
       ],
       "run_at": "document_start",
@@ -30,6 +32,7 @@
         "https://messages.google.com/*"
       ],
       "js": [
+        "notify.js",
         "sites/messages.google.com.js"
       ],
       "run_at": "document_start",
@@ -40,6 +43,7 @@
         "https://teams.microsoft.com/*"
       ],
       "js": [
+        "notify.js",
         "sites/teams.microsoft.com.js"
       ],
       "run_at": "document_start",
@@ -50,6 +54,7 @@
         "https://teams.live.com/*"
       ],
       "js": [
+        "notify.js",
         "sites/teams.microsoft.com.js"
       ],
       "run_at": "document_start",
@@ -60,6 +65,7 @@
         "https://ticktick.com/*"
       ],
       "js": [
+        "notify.js",
         "sites/ticktick.com.js"
       ],
       "run_at": "document_start",

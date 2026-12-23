@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Pin each PWA's window icon to its launcher icon: writes sites/<host>.js and manifest.json.
+Every PWA also gets notify.js, so its notifications time out like any other (see there).
 
 Vivaldi hands an --app window's favicon to KWin as the window icon, so a page that
 swaps its favicon (unread badges, day-of-month) changes the app's icon. Rerun after
@@ -82,7 +83,7 @@ def main():
         with open(os.path.join(HERE, js), "w") as out:
             out.write(PIN % data_url(png))
         for h in [host, *ALSO.get(host, [])]:
-            scripts.append({"matches": [f"https://{h}/*"], "js": [js], "run_at": "document_start", "world": "MAIN"})
+            scripts.append({"matches": [f"https://{h}/*"], "js": ["notify.js", js], "run_at": "document_start", "world": "MAIN"})
         print(f"{host}: {os.path.basename(png)}")
     manifest["content_scripts"] = scripts
     with open(path, "w") as out:
