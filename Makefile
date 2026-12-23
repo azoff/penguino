@@ -96,6 +96,11 @@ plasma:
 # open 1714-1764 tcp and udp.
 kdeconnect:
 	sudo apt install -y kdeconnect
+	mkdir -p $(HOME)/.config/systemd/user $(HOME)/.local/bin
+	ln -svf $(ROOT_DIR)/conf/kdeconnect/call-popup-expire $(HOME)/.local/bin/call-popup-expire
+	ln -svf $(ROOT_DIR)/conf/kdeconnect/call-popup-expire.service $(HOME)/.config/systemd/user/call-popup-expire.service
+	systemctl --user daemon-reload
+	systemctl --user enable --now call-popup-expire.service
 
 # copy the GNOME login keyring into KWallet (adds only; GNOME keyring is left
 # as is). Run inside Plasma while gnome-keyring is still running; KWallet may

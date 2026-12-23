@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""KDE Connect posts phone calls (ringing, then missed) as persistent notifications, which Plasma
+keeps on screen until dismissed. Watch the session bus and close each one a minute after its
+last update. Reads notification metadata only."""
+import os, re, subprocess, threading
+
+SECONDS = int(os.environ.get("CALL_POPUP_SECONDS", "60"))
+APP = "KDE Connect"
+IFACE = "org.freedesktop.Notifications"
+pending = set()  # (sender, serial) of a persistent call notification, until its id comes back
+timers = {}      # notification id -> threading.Timer
+lock = threading.Lock()
+
+
+def close(nid):
+    with lock:
+        timers.pop(nid, None)
+    subprocess.run(["gdbus", "call", "--session", "--dest", IFACE, "--object-path", "/org/freedesktop/Notifications",
+                    "--method", f"{IFACE}.CloseNotification", str(nid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def arm(nid):
+    with lock:
+        if nid in timers:
+            timers[nid].cancel()
+        timers[nid] = t = threading.Timer(SECONDS, close, (nid,))
+        t.daemon = True
+        t.start()
+
+
+def disarm(nid):
+    with lock:
+        t = timers.pop(nid, None)
+    if t:
+        t.cancel()
+
+
+def handle(block):
+    head, text = block[0], "\n".join(block)
+    if "member=Notify" in head:
+        strings = re.findall(r'^\s*string "(.*)"$', text, re.M)
+        ints = re.findall(r'^\s*int32 (-?\d+)$', text, re.M)
+        urgency = re.search(r'string "urgency"\s*\n\s*variant\s+byte (\d)', text)
+        if strings and strings[0] == APP and ((ints and ints[-1] == "0") or (urgency and urgency.group(1) == "2")):
+            pending.add((re.search(r"sender=(\S+)", head).group(1), re.search(r"serial=(\d+)", head).group(1)))
+    elif head.startswith("method return"):
+        key = (re.search(r"destination=(\S+)", head).group(1), re.search(r"reply_serial=(\d+)", head).group(1))
+        nid = re.search(r"^\s*uint32 (\d+)$", text, re.M)
+        if key in pending and nid:
+            pending.discard(key)
+            arm(int(nid.group(1)))
+    elif "member=NotificationClosed" in head:
+        nid = re.search(r"^\s*uint32 (\d+)$", text, re.M)
+        if nid:
+            disarm(int(nid.group(1)))
+
+
+mon = subprocess.Popen(["stdbuf", "-oL", "dbus-monitor", "--session",
+                        f"type='method_call',interface='{IFACE}',member='Notify'",
+                        "type='method_return'",
+                        f"type='signal',interface='{IFACE}',member='NotificationClosed'"],
+                       stdout=subprocess.PIPE, text=True)
+block = []
+for line in mon.stdout:
+    if re.match(r"^(method call|method return|signal|error) ", line):
+        if block:
+            handle(block)
+        block = [line.rstrip("\n")]
+    elif block:
+        block.append(line.rstrip("\n"))
+raise SystemExit("dbus-monitor exited")
